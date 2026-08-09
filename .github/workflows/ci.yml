@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set lowercase image name
+        run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}/catdog-mlops" >> $GITHUB_ENV
+      
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -34,8 +37,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+     
       - name: Build Docker image
-        run: docker build -t ghcr.io/${{ github.repository }}/catdog-mlops:${{ github.sha }} -t ghcr.io/${{ github.repository }}/catdog-mlops:latest .
+        run: docker build -t $IMAGE_NAME:${{ github.sha }} -t $IMAGE_NAME:latest .
       - name: Publish Docker image
         if: github.event_name == 'push'
-        run: docker push --all-tags ghcr.io/${{ github.repository }}/catdog-mlops
+        run: docker push --all-tags $IMAGE_NAME
